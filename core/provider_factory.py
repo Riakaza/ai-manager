@@ -75,6 +75,9 @@ class ProviderFactory:
         model_ids = self._get_model_ids(provider_name)
 
         try:
+            config_dict = self._config.get_provider_config(provider_name) or {}
+            timeout_seconds = config_dict.get("timeout_seconds", 30.0)
+
             if p_type == 'custom':
                 provider_class = self._type_registry[provider_name]
                 base_url = self._config.get_base_url(provider_name)
@@ -91,6 +94,8 @@ class ProviderFactory:
                         kwargs["base_url"] = base_url
                     if "model_ids" in sig.parameters:
                         kwargs["model_ids"] = model_ids
+                    if "timeout_seconds" in sig.parameters:
+                        kwargs["timeout_seconds"] = timeout_seconds
 
                     if not kwargs:
                         instance = provider_class(provider_name=provider_name, api_key=api_key, base_url=base_url, model_ids=model_ids)
@@ -102,6 +107,7 @@ class ProviderFactory:
                     except TypeError:
                         instance = provider_class(provider_name=provider_name, api_key=api_key, model_ids=model_ids)
 
+                instance.timeout_seconds = timeout_seconds
                 logger.info(f"Successfully created custom provider '{provider_name}'.")
                 return instance
 
@@ -230,12 +236,14 @@ class ProviderFactory:
         from providers.openai_compat import OpenAICompatProvider
         config_dict = self._config.get_provider_config(provider_name) or {}
         default_headers = config_dict.get("default_headers", {})
+        timeout_seconds = config_dict.get("timeout_seconds", 30.0)
         return OpenAICompatProvider(
             provider_name=provider_name,
             api_key=api_key,
             base_url=base_url,
             model_ids=model_ids,
             default_headers=default_headers,
+            timeout_seconds=timeout_seconds,
         )
 
     def _detect_type(self, provider_name: str, config: dict) -> str:

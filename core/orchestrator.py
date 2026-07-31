@@ -482,7 +482,7 @@ class Orchestrator:
         )
 
     def _generate(self, prompt: str, model: ModelInfo) -> ModelResponse:
-        """Appelle le provider correspondant au modele (V15: health + rate limit instrumentation)."""
+        """Call the provider for the given model with health/rate-limit instrumentation."""
         provider = self._providers.get(model.provider)
         if not provider:
             raise ProviderError(model.provider, model.id, "Provider non disponible")
@@ -499,7 +499,7 @@ class Orchestrator:
             latency = (time.time() - start) * 1000
             self._health_monitor.record_error(
                 model.provider, model.id, str(e),
-                is_timeout=("timeout" in str(e).lower()),
+                is_timeout=e.is_timeout,
             )
             self._rate_limiter.record_error(
                 model.provider, model.id,
