@@ -1,0 +1,35 @@
+# Environment
+.env
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+
+# Testing
+.coverage
+.pytest_cache/
+htmlcov/
+
+# Logs & Data
+logs/
+data/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Deprecated files
+mcp_gemini_DEPRECATED.py

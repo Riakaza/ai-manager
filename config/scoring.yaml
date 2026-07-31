@@ -1,0 +1,138 @@
+profiles:
+  default:
+    correctness: 0.30
+    architecture: 0.25
+    security: 0.20
+    completeness: 0.15
+    clarity: 0.10
+
+  simple_function:
+    correctness: 0.60
+    clarity: 0.25
+    completeness: 0.15
+    security: 0.00
+    architecture: 0.00
+
+  backend_production:
+    correctness: 0.30
+    architecture: 0.25
+    security: 0.25
+    completeness: 0.15
+    clarity: 0.05
+
+  architecture_saas:
+    architecture: 0.35
+    security: 0.25
+    correctness: 0.20
+    completeness: 0.15
+    clarity: 0.05
+
+  security_critical:
+    security: 0.40
+    correctness: 0.30
+    completeness: 0.20
+    architecture: 0.10
+    clarity: 0.00
+
+  testing:
+    completeness: 0.35
+    correctness: 0.35
+    clarity: 0.20
+    architecture: 0.10
+    security: 0.00
+
+  frontend:
+    correctness: 0.30
+    clarity: 0.25
+    completeness: 0.25
+    architecture: 0.15
+    security: 0.05
+
+  api_design:
+    architecture: 0.30
+    correctness: 0.25
+    security: 0.20
+    completeness: 0.15
+    clarity: 0.10
+
+thresholds:
+  accept: 75
+  retry: 50
+  reject: 30
+
+confidence:
+  high: 85
+  medium: 70
+  low: 50
+
+iteration:
+  max_iterations: 4
+  improvement_threshold: 10
+  stagnation_limit: 2
+
+difficulty:
+  simple:
+    min_score: 70
+    max_iterations: 2
+  moderate:
+    min_score: 75
+    max_iterations: 3
+  complex:
+    min_score: 80
+    max_iterations: 4
+  critical:
+    min_score: 85
+    max_iterations: 4
+
+blocking_issues:
+  security:
+    - pattern: "password\\s*=\\s*['\"][^'\"]{3,}['\"]"
+      message: "Mot de passe hardcode"
+      severity: critical
+    - pattern: "secret.?key\\s*=\\s*['\"][^'\"]{3,}['\"]"
+      message: "Secret key hardcodee"
+      severity: critical
+    - pattern: "api.?key\\s*=\\s*['\"][A-Za-z0-9]{10,}['\"]"
+      message: "Cle API exposee dans le code"
+      severity: critical
+    - pattern: "eval\\s*\\("
+      message: "Usage de eval() — injection possible"
+      severity: critical
+    - pattern: "exec\\s*\\("
+      message: "Usage de exec() — execution arbitraire"
+      severity: critical
+    - pattern: "verify\\s*=\\s*False"
+      message: "Verification SSL desactivee"
+      severity: high
+    - pattern: "jwt\\.decode\\([^)]*verify\\s*=\\s*False"
+      message: "Verification JWT desactivee"
+      severity: critical
+    - pattern: "shell\\s*=\\s*True"
+      message: "Shell injection possible via subprocess"
+      severity: high
+
+  quality:
+    - pattern: "pass\\s*$"
+      min_count: 3
+      message: "Trop de blocs pass — implementation incomplete"
+      severity: high
+    - pattern: "TODO|FIXME|HACK|XXX"
+      min_count: 2
+      message: "Trop de TODOs non resolus"
+      severity: medium
+    - pattern: "\\.\\.\\.\\s*$"
+      min_count: 3
+      message: "Trop de placeholders (...) — code incomplet"
+      severity: high
+
+task_categories:
+  - frontend
+  - backend
+  - api
+  - database
+  - security
+  - testing
+  - architecture
+  - devops
+  - documentation
+  - refactoring

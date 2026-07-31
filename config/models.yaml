@@ -1,0 +1,643 @@
+# =============================================================================
+# AI Manager V15 — Configuration des modeles et providers
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# PROVIDERS — Fournisseurs de modeles LLM
+# Ajouter un provider = une section ici + cle API. Aucune modification Python.
+# provider_type: native (SDK propre) | openai_compat (base_url OpenAI-like)
+# ---------------------------------------------------------------------------
+providers:
+
+  # --- Gemini (Google) ---
+  gemini:
+    enabled: true
+    priority: 1
+    provider_type: native
+    api_key_env: GEMINI_API_KEY
+    timeout_seconds: 30.0
+    max_retries: 3
+    models:
+      - id: gemini-3.5-flash
+        tier: high
+        rpm: 20
+        rpd: 20
+        description: "Meilleur qualite Gemini"
+      - id: gemini-3.1-flash-lite
+        tier: low
+        rpm: 500
+        rpd: 500
+        description: "Rapide, gros quota"
+      - id: gemini-3-flash
+        tier: medium
+        rpm: 100
+        rpd: 100
+        description: "Equilibre"
+      - id: gemini-2.5-flash
+        tier: medium
+        rpm: 50
+        rpd: 50
+        description: "Generation precedente"
+
+  # --- Qwen (Alibaba) ---
+  qwen:
+    enabled: false
+    priority: 3
+    api_key_env: QWEN_API_KEY
+    base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    models:
+      - id: qwen-plus
+        tier: high
+        rpm: 60
+        rpd: 1000
+        description: "Qwen principal"
+      - id: qwen-turbo
+        tier: low
+        rpm: 100
+        rpd: 2000
+        description: "Qwen rapide"
+
+  # --- DeepSeek ---
+  deepseek:
+    enabled: false
+    priority: 4
+    api_key_env: DEEPSEEK_API_KEY
+    base_url: "https://api.deepseek.com/v1"
+    models:
+      - id: deepseek-chat
+        tier: medium
+        rpm: 60
+        rpd: 1000
+        description: "DeepSeek V3"
+      - id: deepseek-coder
+        tier: high
+        rpm: 60
+        rpd: 1000
+        description: "DeepSeek Coder"
+
+  # --- GLM (Zhipu AI) ---
+  glm:
+    enabled: false
+    priority: 5
+    api_key_env: GLM_API_KEY
+    base_url: "https://open.bigmodel.cn/api/paas/v4"
+    models:
+      - id: glm-4-flash
+        tier: low
+        rpm: 100
+        rpd: 2000
+        description: "GLM gratuit"
+
+  # --- Groq — Inference ultra-rapide ---
+  groq:
+    enabled: false
+    priority: 6
+    api_key_env: GROQ_API_KEY
+    base_url: "https://api.groq.com/openai/v1"
+    models:
+      - id: llama-3.3-70b-versatile
+        tier: high
+        rpm: 30
+        rpd: 14400
+        description: "Llama 3.3 70B sur Groq"
+      - id: llama-3.1-8b-instant
+        tier: low
+        rpm: 30
+        rpd: 14400
+        description: "Llama 3.1 8B rapide sur Groq"
+
+  # --- Cerebras — Inference rapide sur wafer silicon ---
+  cerebras:
+    enabled: false
+    priority: 7
+    api_key_env: CEREBRAS_API_KEY
+    base_url: "https://api.cerebras.ai/v1"
+    models:
+      - id: llama-3.3-70b
+        tier: high
+        rpm: 30
+        rpd: 1000
+        description: "Llama 3.3 70B sur Cerebras"
+
+  # --- SambaNova — Inference haute performance ---
+  sambanova:
+    enabled: false
+    priority: 8
+    api_key_env: SAMBANOVA_API_KEY
+    base_url: "https://api.sambanova.ai/v1"
+    models:
+      - id: Meta-Llama-3.3-70B-Instruct
+        tier: high
+        rpm: 20
+        rpd: 500
+        description: "Llama 3.3 70B sur SambaNova"
+      - id: Meta-Llama-3.1-405B-Instruct
+        tier: high
+        rpm: 10
+        rpd: 200
+        description: "Llama 3.1 405B — modele massivement capable"
+
+  # --- Mistral AI ---
+  mistral:
+    enabled: false
+    priority: 9
+    api_key_env: MISTRAL_API_KEY
+    base_url: "https://api.mistral.ai/v1"
+    models:
+      - id: mistral-small-latest
+        tier: medium
+        rpm: 60
+        rpd: 1000
+        description: "Mistral Small — polyvalent"
+      - id: codestral-latest
+        tier: high
+        rpm: 30
+        rpd: 500
+        description: "Codestral — specialise code"
+
+  # --- OpenRouter — Agregateur multi-modeles ---
+  openrouter:
+    enabled: true
+    priority: 10
+    api_key_env: OPENROUTER_API_KEY
+    base_url: "https://openrouter.ai/api/v1"
+    default_headers:
+      HTTP-Referer: "https://github.com/ai-manager"
+      X-Title: "AI Manager"
+    models:
+      - id: "nvidia/nemotron-3-ultra-550b-a55b:free"
+        tier: high
+        rpm: 20
+        rpd: 200
+        description: "Nemotron Ultra 550B — reasoning et code (gratuit)"
+      - id: "nvidia/nemotron-3-super-120b-a12b:free"
+        tier: high
+        rpm: 20
+        rpd: 200
+        description: "Nemotron Super 120B — generaliste puissant (gratuit)"
+      - id: "google/gemma-4-31b-it:free"
+        tier: medium
+        rpm: 20
+        rpd: 200
+        description: "Gemma 4 31B — code et generaliste (gratuit)"
+      - id: "nvidia/nemotron-nano-9b-v2:free"
+        tier: low
+        rpm: 20
+        rpd: 200
+        description: "Nemotron Nano 9B — rapide et leger (gratuit)"
+      - id: "cohere/north-mini-code:free"
+        tier: medium
+        rpm: 20
+        rpd: 200
+        description: "North Mini Code — specialise code (gratuit)"
+
+# ---------------------------------------------------------------------------
+# PROFILES — Caracteristiques detaillees des modeles (pour le routage intelligent)
+# Scores de 0 a 100. speed_score: 100 = instantane, 1 = tres lent.
+# ---------------------------------------------------------------------------
+profiles:
+
+  gemini-3.5-flash:
+    version: "3.5"
+    estimated_cost_per_1k_tokens: 0.0
+    speed_score: 70
+    max_context_tokens: 1000000
+    specialties:
+      - code
+      - reasoning
+      - architecture
+    roles:
+      code_generation: 90
+      debugging: 85
+      architecture: 90
+      reasoning: 85
+      writing: 80
+      frontend: 80
+      backend: 90
+      sql: 75
+      tests: 85
+      security: 80
+      devops: 70
+      documentation: 80
+    preferred_categories:
+      - complex_tasks
+      - security_critical
+      - architecture
+
+  gemini-3.1-flash-lite:
+    version: "3.1-lite"
+    estimated_cost_per_1k_tokens: 0.0
+    speed_score: 95
+    max_context_tokens: 1000000
+    specialties:
+      - quick_tasks
+      - prototyping
+    roles:
+      code_generation: 75
+      debugging: 70
+      architecture: 70
+      reasoning: 70
+      writing: 70
+      frontend: 70
+      backend: 70
+      sql: 70
+      tests: 75
+      security: 70
+      devops: 70
+      documentation: 70
+    preferred_categories:
+      - quick_tasks
+      - prototyping
+      - simple_requests
+
+  llama-3.3-70b-versatile:
+    version: "3.3"
+    estimated_cost_per_1k_tokens: 0.0
+    speed_score: 90
+    max_context_tokens: 128000
+    specialties:
+      - code
+      - reasoning
+      - math
+    roles:
+      code_generation: 88
+      debugging: 82
+      architecture: 78
+      reasoning: 90
+      writing: 75
+      frontend: 75
+      backend: 85
+      sql: 80
+      tests: 80
+      security: 70
+      devops: 65
+      documentation: 70
+    preferred_categories:
+      - reasoning
+      - code
+      - math
+
+  Meta-Llama-3.1-405B-Instruct:
+    version: "3.1-405B"
+    estimated_cost_per_1k_tokens: 0.0
+    speed_score: 40
+    max_context_tokens: 128000
+    specialties:
+      - complex_reasoning
+      - architecture
+      - code
+    roles:
+      code_generation: 92
+      debugging: 88
+      architecture: 92
+      reasoning: 95
+      writing: 85
+      frontend: 78
+      backend: 90
+      sql: 85
+      tests: 82
+      security: 82
+      devops: 72
+      documentation: 82
+    preferred_categories:
+      - complex_reasoning
+      - architecture
+      - high_stakes
+
+  codestral-latest:
+    version: "latest"
+    estimated_cost_per_1k_tokens: 0.0
+    speed_score: 75
+    max_context_tokens: 32000
+    specialties:
+      - code
+      - debugging
+      - tests
+    roles:
+      code_generation: 92
+      debugging: 90
+      architecture: 70
+      reasoning: 65
+      writing: 50
+      frontend: 85
+      backend: 90
+      sql: 70
+      tests: 90
+      security: 65
+      devops: 60
+      documentation: 55
+    preferred_categories:
+      - code_generation
+      - debugging
+      - tests
+
+  "nvidia/nemotron-3-ultra-550b-a55b:free":
+    version: "3-ultra-550b"
+    estimated_cost_per_1k_tokens: 0.0
+    speed_score: 40
+    max_context_tokens: 1000000
+    specialties:
+      - reasoning
+      - code
+      - complex_reasoning
+      - architecture
+    roles:
+      code_generation: 92
+      debugging: 88
+      architecture: 92
+      reasoning: 95
+      writing: 85
+      frontend: 80
+      backend: 90
+      sql: 85
+      tests: 85
+      security: 82
+      devops: 72
+      documentation: 80
+    preferred_categories:
+      - complex_reasoning
+      - architecture
+      - high_stakes
+
+  "nvidia/nemotron-3-super-120b-a12b:free":
+    version: "3-super-120b"
+    estimated_cost_per_1k_tokens: 0.0
+    speed_score: 70
+    max_context_tokens: 262144
+    specialties:
+      - code
+      - reasoning
+      - writing
+    roles:
+      code_generation: 88
+      debugging: 83
+      architecture: 82
+      reasoning: 88
+      writing: 80
+      frontend: 78
+      backend: 86
+      sql: 80
+      tests: 82
+      security: 75
+      devops: 68
+      documentation: 75
+    preferred_categories:
+      - code
+      - reasoning
+      - complex_tasks
+
+  "google/gemma-4-31b-it:free":
+    version: "4-31b"
+    estimated_cost_per_1k_tokens: 0.0
+    speed_score: 80
+    max_context_tokens: 262144
+    specialties:
+      - code
+      - writing
+      - prototyping
+    roles:
+      code_generation: 82
+      debugging: 78
+      architecture: 72
+      reasoning: 78
+      writing: 80
+      frontend: 76
+      backend: 80
+      sql: 72
+      tests: 78
+      security: 68
+      devops: 62
+      documentation: 76
+    preferred_categories:
+      - code
+      - writing
+      - prototyping
+
+  "nvidia/nemotron-nano-9b-v2:free":
+    version: "nano-9b-v2"
+    estimated_cost_per_1k_tokens: 0.0
+    speed_score: 93
+    max_context_tokens: 128000
+    specialties:
+      - quick_tasks
+      - prototyping
+    roles:
+      code_generation: 70
+      debugging: 65
+      architecture: 55
+      reasoning: 62
+      writing: 68
+      frontend: 65
+      backend: 68
+      sql: 60
+      tests: 68
+      security: 55
+      devops: 52
+      documentation: 65
+    preferred_categories:
+      - quick_tasks
+      - prototyping
+      - simple_requests
+
+  "cohere/north-mini-code:free":
+    version: "mini-code"
+    estimated_cost_per_1k_tokens: 0.0
+    speed_score: 82
+    max_context_tokens: 256000
+    specialties:
+      - code
+      - debugging
+      - tests
+    roles:
+      code_generation: 88
+      debugging: 85
+      architecture: 68
+      reasoning: 65
+      writing: 55
+      frontend: 82
+      backend: 86
+      sql: 72
+      tests: 85
+      security: 65
+      devops: 60
+      documentation: 55
+    preferred_categories:
+      - code_generation
+      - debugging
+      - tests
+
+# ---------------------------------------------------------------------------
+# CAPABILITIES — Capacites par provider (pilotees par YAML, pas par le code)
+# ---------------------------------------------------------------------------
+capabilities:
+  gemini:
+    streaming: true
+    tool_calling: true
+    reasoning: true
+    vision: true
+    json_mode: true
+    system_prompt: true
+  groq:
+    streaming: true
+    tool_calling: true
+    reasoning: false
+    vision: false
+    json_mode: true
+    system_prompt: true
+  deepseek:
+    streaming: true
+    tool_calling: true
+    reasoning: true
+    vision: false
+    json_mode: true
+    system_prompt: true
+  mistral:
+    streaming: true
+    tool_calling: true
+    reasoning: false
+    vision: false
+    json_mode: true
+    system_prompt: true
+  sambanova:
+    streaming: true
+    tool_calling: false
+    reasoning: false
+    vision: false
+    json_mode: false
+    system_prompt: true
+  cerebras:
+    streaming: true
+    tool_calling: false
+    reasoning: false
+    vision: false
+    json_mode: false
+    system_prompt: true
+  qwen:
+    streaming: true
+    tool_calling: true
+    reasoning: true
+    vision: true
+    json_mode: true
+    system_prompt: true
+  glm:
+    streaming: true
+    tool_calling: true
+    reasoning: false
+    vision: false
+    json_mode: false
+    system_prompt: true
+  openrouter:
+    streaming: true
+    tool_calling: true
+    reasoning: true
+    vision: true
+    json_mode: true
+    system_prompt: true
+
+# ---------------------------------------------------------------------------
+# RATE LIMITS — Limites globales par defaut (les modeles surchargent via rpm/rpd)
+# ---------------------------------------------------------------------------
+rate_limits:
+  default:
+    rpm: 60                   # Requetes par minute
+    tpm: 100000               # Tokens par minute
+    rpd: 1000                 # Requetes par jour
+    cooldown_seconds: 1.0     # Delai minimum entre requetes
+    max_backoff_seconds: 60.0 # Backoff exponentiel maximum
+
+# ---------------------------------------------------------------------------
+# HEALTH — Suivi de sante des modeles (circuit breaker)
+# ---------------------------------------------------------------------------
+health:
+  initial_health: 100.0        # Score initial (0-100)
+  decay_on_error: 15.0         # Penalite par erreur
+  decay_on_timeout: 20.0       # Penalite par timeout
+  recovery_on_success: 5.0     # Gain par succes
+  unhealthy_threshold: 30.0    # En dessous = modele desactive
+  degraded_threshold: 70.0     # En dessous = modele en degradation
+  cooldown_base_seconds: 30.0  # Cooldown de base apres echec
+  max_cooldown_seconds: 300.0  # Cooldown maximum (5 min)
+  window_size: 50              # Taille fenetre glissante pour calcul sante
+
+# ---------------------------------------------------------------------------
+# EXPLORATION — Strategie d'exploration UCB1 (bandit manchot)
+# ---------------------------------------------------------------------------
+exploration:
+  strategy: ucb1               # Algorithme: ucb1 | epsilon_greedy | random
+  exploration_ratio: 0.15      # Ratio exploration/exploitation initial
+  min_exploration_ratio: 0.05  # Ratio minimum apres decay
+  decay_rate: 0.995            # Decay multiplicatif par requete
+  ucb_confidence: 2.0          # Constante de confiance UCB1
+  min_trials: 3                # Essais minimum avant scoring
+  cold_start_bonus: 10.0       # Bonus pour modeles non encore testes
+
+# ---------------------------------------------------------------------------
+# BENCHMARK — Tests automatiques de performance des modeles
+# ---------------------------------------------------------------------------
+benchmark:
+  auto_run: false              # Desactive par defaut
+  schedule_hours: 24           # Lancer toutes les N heures si auto_run=true
+  min_models: 2                # Nombre minimum de modeles pour benchmarker
+  mode: sequential             # Mode: sequential | parallel
+  history_file: data/benchmark_history.jsonl
+
+# ---------------------------------------------------------------------------
+# ROUTING — Regles de routage des taches vers les modeles
+# ---------------------------------------------------------------------------
+routing:
+  # default_provider/model: resolved dynamically from first enabled provider by priority
+  # Set explicitly only if you want to override priority-based selection
+  default_provider: gemini
+  default_model: gemini-3.1-flash-lite
+
+  task_rules:
+    - keywords: [auth, jwt, security, encryption, payment, oauth, session, token]
+      tier: high
+    - keywords: [test, quick, simple, utility, helper, prototype]
+      tier: low
+    - keywords: [architecture, design, system, plan, strategy]
+      tier: high
+    - keywords: [refactor, cleanup, format, rename]
+      tier: low
+
+# ---------------------------------------------------------------------------
+# FALLBACK — Strategie de repli en cas d'echec
+# ---------------------------------------------------------------------------
+fallback:
+  max_retries: 3
+  retry_delay_ms: 1000
+  strategy: priority_order
+
+# ---------------------------------------------------------------------------
+# VALIDATION — Validation de la qualite des reponses
+# ---------------------------------------------------------------------------
+validation:
+  min_output_length: 10
+  max_retries_on_invalid: 2
+  require_code_markers: false
+
+# ---------------------------------------------------------------------------
+# MODES — Modes d'execution de l'orchestrateur
+# ---------------------------------------------------------------------------
+modes:
+  default: sequential
+  available:
+    - sequential
+    - debate
+    - specialization
+    - fallback
+
+# ---------------------------------------------------------------------------
+# LOGGING — Configuration des logs
+# ---------------------------------------------------------------------------
+logging:
+  level: info
+  file: logs/orchestrator.log
+  metrics: true
+
+# ---------------------------------------------------------------------------
+# EXECUTION — Options d'execution
+# ---------------------------------------------------------------------------
+execution:
+  verbose_report: false
+  # Set to true or use env AI_MANAGER_VERBOSE=true for full execution report
