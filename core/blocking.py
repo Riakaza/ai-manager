@@ -311,3 +311,11 @@ class BlockingDetector:
             "Trop de placeholders (...)": "Remplacer chaque ... par une implementation reelle.",
         }
         return fixes.get(message, f"Corriger: {message}")
+
+    def count_critical(self, issue_messages: list[str]) -> int:
+        """Count critical-severity issues from a list of blocking issue messages."""
+        critical_keywords = ["hardcode", "eval", "exec", "secret", "injection"]
+        return sum(
+            1 for msg in issue_messages
+            if any(kw in msg.lower() for kw in critical_keywords)
+        )

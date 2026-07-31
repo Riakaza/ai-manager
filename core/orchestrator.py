@@ -1,5 +1,5 @@
-"""Orchestrateur central V15+ — Adaptive Memory, Smart Router, Judge V2, Benchmark V2,
-Health Monitor, Rate Limiter, Exploration Engine, Category Ranking, Enhanced Report."""
+"""Central orchestrator — routes tasks to the best AI model, evaluates responses,
+and learns from every execution to improve future routing decisions."""
 
 import time
 import logging
@@ -29,7 +29,6 @@ from core.types import (
 )
 from providers.base import BaseProvider, ProviderError
 
-# V15 imports
 from core.memory_v2 import PerformanceMemoryV2, ExtendedPerformanceRecord
 from core.smart_router import SmartRouterV2
 from core.provider_factory import ProviderFactory
@@ -44,7 +43,6 @@ from core.observability_v2 import ObservabilityDashboardV2
 from core.benchmark_v2 import BenchmarkEngineV2
 from core.model_profile import ModelProfileRegistry
 
-# Keep PerformanceMemory import for type annotation on the property
 from core.memory import PerformanceMemory
 
 from modes.sequential import SequentialMode
@@ -56,42 +54,21 @@ logger = logging.getLogger("orchestrator")
 
 
 class Orchestrator:
-    """
-    Point d'entree principal V15.
-    Cycle: superviseur -> planner -> [direct | plan+execute] ->
-    critique -> blocking -> decision -> memoire -> self-improve.
-    """
+    """Entry point: supervisor -> planner -> [direct | plan+execute] ->
+    critique -> blocking -> decision -> memory -> self-improve."""
 
     def __init__(self, config: Optional[Config] = None):
         self._config = config or Config()
-        self._registry = ModelRegistry(self._config)
 
-        # V16: ProviderRegistry — unique source de verite
         self._provider_registry = ProviderRegistry(self._config)
-
-        # V15 memory (drop-in replacement for PerformanceMemory)
+        self._registry = ModelRegistry(self._config, provider_registry=self._provider_registry)
         self._memory = PerformanceMemoryV2()
-
-        # V15 components
         self._health_monitor = HealthMonitor()
         self._rate_limiter = RateLimiter()
 
-        # Build ExplorationConfig from config if section exists
-        exploration_config_raw = {}
-        if hasattr(self._config, "_raw") and self._config._raw:
-            exploration_config_raw = self._config._raw.get("exploration", {})
-        exploration_cfg = ExplorationConfig(
-            strategy=ExplorationStrategy(exploration_config_raw.get("strategy", "ucb1")),
-            exploration_ratio=exploration_config_raw.get("exploration_ratio", 0.15),
-            min_exploration_ratio=exploration_config_raw.get("min_exploration_ratio", 0.05),
-            decay_rate=exploration_config_raw.get("decay_rate", 0.995),
-            ucb_confidence=exploration_config_raw.get("ucb_confidence", 2.0),
-            min_trials=exploration_config_raw.get("min_trials", 3),
-            cold_start_bonus=exploration_config_raw.get("cold_start_bonus", 10.0),
-        )
+        exploration_cfg = self._build_exploration_config()
         self._exploration = ExplorationEngine(exploration_cfg)
 
-        # SmartRouterV2 replaces TaskRouter — now with ProviderRegistry
         self._router = SmartRouterV2(
             self._config,
             self._registry,
@@ -110,11 +87,7 @@ class Orchestrator:
         self._decision = DecisionEngine()
         self._supervisor = Supervisor()
         self._planner = TaskPlanner()
-
-        # V1 Judge stays for critique loop dimensions
         self._judge = Judge()
-
-        # V2 Judge for supplementary multi-dimensional evaluation
         self._judge_v2 = JudgeV2()
 
         self._critique_loop = CritiqueLoop(
@@ -123,26 +96,16 @@ class Orchestrator:
         )
         self._plan_executor = PlanExecutor(self._critique_loop, self._supervisor)
 
-        # V15 components
         self._category_ranking = CategoryRankingEngine(self._memory)
         self._model_profiles = ModelProfileRegistry(self._config, self._memory)
-
-        # BenchmarkEngineV2 (drop-in replacement)
         self._benchmark = BenchmarkEngineV2(self._scorer, self._judge, self._blocking, data_dir="data")
-
         self._collaboration = CollaborationEngine(self._registry, self._memory)
         self._self_improver = SelfImprover(self._memory)
         self._cost_optimizer = CostOptimizer(self._registry, self._memory)
-
-        # ObservabilityDashboardV2 (drop-in replacement)
         self._observability = ObservabilityDashboardV2(
             self._memory, self._metrics, self._registry, self._self_improver,
         )
-
-        # ProviderFactory for V15 provider creation
         self._provider_factory = ProviderFactory(self._config)
-
-        # EnhancedReportBuilder (stateless, reused across calls)
         self._enhanced_report_builder = EnhancedReportBuilder()
 
         self._providers: dict[str, BaseProvider] = {}
@@ -196,8 +159,22 @@ class Orchestrator:
             OrchestrationMode.FALLBACK: FallbackMode(self._validator, self._prompt_builder),
         }
 
+    def _build_exploration_config(self) -> ExplorationConfig:
+        raw = {}
+        if hasattr(self._config, "_raw") and self._config._raw:
+            raw = self._config._raw.get("exploration", {})
+        return ExplorationConfig(
+            strategy=ExplorationStrategy(raw.get("strategy", "ucb1")),
+            exploration_ratio=raw.get("exploration_ratio", 0.15),
+            min_exploration_ratio=raw.get("min_exploration_ratio", 0.05),
+            decay_rate=raw.get("decay_rate", 0.995),
+            ucb_confidence=raw.get("ucb_confidence", 2.0),
+            min_trials=raw.get("min_trials", 3),
+            cold_start_bonus=raw.get("cold_start_bonus", 10.0),
+        )
+
     def run(self, request: TaskRequest) -> TaskResult:
-        """Execute une tache avec le cycle: superviseur -> planner -> execute -> memoire."""
+        """Execute a task: supervisor -> planner -> execute -> memory."""
         rb = ReportBuilder()
 
         # --- Phase 1: Analyse superviseur ---
@@ -305,9 +282,10 @@ class Orchestrator:
         # --- Phase 4e: Blocking report (final iteration state only) ---
         last_iter = critique_result.iterations[-1] if critique_result.iterations else None
         final_blockers = last_iter.blocking_issues if last_iter else []
+        critical_count = self._blocking.count_critical(final_blockers)
         rb.set_blocking(
             executed=last_iter.blocking_executed if last_iter else True,
-            critical=sum(1 for b in final_blockers if "hardcode" in b.lower() or "eval" in b.lower()),
+            critical=critical_count,
             high=len(final_blockers),
             issues=final_blockers,
             decision="PASS" if not final_blockers else "BLOCKED",
@@ -627,7 +605,7 @@ class Orchestrator:
             models.append(primary)
         return models
 
-    # ─── Properties (V1 + V15) ──────────────────────────────────────────────
+    # ─── Properties ──────────────────────────────────────────────────────────
 
     @property
     def metrics(self) -> MetricsCollector:
@@ -677,12 +655,10 @@ class Orchestrator:
     def observability(self) -> ObservabilityDashboardV2:
         return self._observability
 
-    # V16 property
     @property
     def provider_registry(self) -> ProviderRegistry:
         return self._provider_registry
 
-    # V15 new properties
     @property
     def health_monitor(self) -> HealthMonitor:
         return self._health_monitor

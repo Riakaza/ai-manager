@@ -1,4 +1,9 @@
-"""Registre central des modeles et providers disponibles."""
+"""Model Registry — facade over ProviderRegistry for backward compatibility.
+
+All model/provider data comes from ProviderRegistry (the single source of truth).
+This class adapts ProviderRegistry's ModelSpec to the simpler ModelInfo type
+used by older components (router, collaboration, observability, cost_optimizer).
+"""
 
 from typing import Optional
 
@@ -7,20 +12,37 @@ from core.types import ModelInfo, TaskTier
 
 
 class ModelRegistry:
-    def __init__(self, config: Config):
+    def __init__(self, config: Config, provider_registry=None):
         self._config = config
+        self._provider_registry = provider_registry
         self._models: dict[str, ModelInfo] = {}
         self._providers: dict[str, list[ModelInfo]] = {}
         self._usage: dict[str, int] = {}
         self._load()
 
     def _load(self):
-        for provider in self._config.get_enabled_providers():
-            models = self._config.get_models_for_provider(provider)
-            self._providers[provider] = models
-            for m in models:
-                self._models[m.id] = m
-                self._usage[m.id] = 0
+        if self._provider_registry:
+            for model_spec in self._provider_registry.get_enabled_models():
+                info = ModelInfo(
+                    id=model_spec.id,
+                    provider=model_spec.provider,
+                    tier=TaskTier(model_spec.tier),
+                    rpm=model_spec.rpm,
+                    rpd=model_spec.rpd,
+                    description=model_spec.description,
+                )
+                self._models[info.id] = info
+                self._usage[info.id] = 0
+                if info.provider not in self._providers:
+                    self._providers[info.provider] = []
+                self._providers[info.provider].append(info)
+        else:
+            for provider in self._config.get_enabled_providers():
+                models = self._config.get_models_for_provider(provider)
+                self._providers[provider] = models
+                for m in models:
+                    self._models[m.id] = m
+                    self._usage[m.id] = 0
 
     def get_model(self, model_id: str) -> Optional[ModelInfo]:
         return self._models.get(model_id)
@@ -35,7 +57,6 @@ class ModelRegistry:
         return list(self._models.values())
 
     def get_fallback_chain(self, starting_model: str) -> list[ModelInfo]:
-        """Retourne la chaine de fallback en ordre de priorite."""
         start = self._models.get(starting_model)
         if not start:
             return list(self._models.values())

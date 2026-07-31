@@ -1,13 +1,13 @@
-# AI Manager V15 — Architecture Reference
+# AI Manager — Architecture Reference
 
 ## 1. System Overview
 
-AI Manager V15 is a **Multi-Provider Intelligence** orchestration layer. Its job is to route any
+AI Manager is a **Multi-Provider Intelligence** orchestration layer. Its job is to route any
 coding or reasoning task to the best available AI model at the moment of execution, then learn
 from every result so future routing decisions improve automatically.
 
 **Problem it solves:** When you have access to 10+ models across 5+ providers, manually deciding
-which model to call for a given task is slow, expensive, and brittle. V15 automates this with:
+which model to call for a given task is slow, expensive, and brittle. AI Manager automates this with:
 
 - Real-time health and rate-limit awareness (never call a model that will fail or throttle)
 - Per-category performance leaderboards (use the model that has historically excelled at this task type)
@@ -17,7 +17,7 @@ which model to call for a given task is slow, expensive, and brittle. V15 automa
 
 ---
 
-## 2. Component Map — V15 New Components
+## 2. Component Map
 
 | Component | File | One-line Description |
 |---|---|---|
@@ -207,7 +207,7 @@ factory.register_type("myprovider", MyCustomProvider)
 ## 7. Design Principles
 
 - **Open/Closed** — Add providers without modifying existing code. `ProviderFactory` and `SmartRouterV2` discover new providers at startup.
-- **Single Responsibility** — Each V15 component owns exactly one concern (health, rate limits, exploration, ranking, etc.).
+- **Single Responsibility** — Each component owns exactly one concern (health, rate limits, exploration, ranking, etc.).
 - **Dependency Injection** — `SmartRouterV2` accepts `HealthMonitor`, `RateLimiter`, and `ExplorationEngine` as optional constructor parameters; all have sensible neutral defaults when absent.
 - **Graceful Degradation** — If all models fail health or rate-limit filters, `SmartRouterV2` falls back to quota-only filtering, then to any available model rather than raising.
 - **Immutable Records** — `PerformanceMemoryV2` appends JSONL records; nothing is ever modified or deleted. Rankings are derived views.
@@ -237,7 +237,7 @@ factory.register_type("myprovider", MyCustomProvider)
 - **Ranking formula:** `avg_score * 0.4 + success_rate * 100 * 0.3 + speed_score * 0.1 + confidence * 100 * 0.2`
 
 ### SmartRouterV2 (`core/smart_router.py`)
-- **Responsibility:** Intelligent model selection integrating all V15 signals.
+- **Responsibility:** Intelligent model selection integrating all signals.
 - **Key classes:** `SmartRoutingDecision`, `SmartRouterV2`
 - **Dependencies:** `Config`, `ModelRegistry`, `PerformanceMemory`, `HealthMonitor`, `RateLimiter`, `ExplorationEngine`
 - **Public API:** `route_smart(request)` → `SmartRoutingDecision`, `get_available_models()`, `get_excluded_models()`
@@ -300,17 +300,16 @@ factory.register_type("myprovider", MyCustomProvider)
 
 ## 9. Testing
 
-**Philosophy:** Each V15 component has a dedicated test file. Tests cover unit behavior, edge cases, and integration between components. The naming convention is `test_<component>_v15.py`.
+**Philosophy:** Each component has a dedicated test file. Tests cover unit behavior, edge cases, and integration between components.
 
 **Run all tests:**
 ```bash
-cd C:\Users\jaoua\ai-manager
 python -m pytest tests/ -v
 ```
 
-**Run only V15 tests:**
+**Run a specific component:**
 ```bash
-python -m pytest tests/ -k "v15" -v
+python -m pytest tests/test_smart_router_v15.py -v
 ```
 
 **Run a single component:**
@@ -320,7 +319,7 @@ python -m pytest tests/test_smart_router_v15.py -v
 
 **Coverage target:** 91%+ (275 tests across 16 components as of last run)
 
-**V15 test files:**
+**test files:**
 - `test_model_profile_v15.py` — profile creation, enrichment, registry queries
 - `test_memory_v2_v15.py` — extended records, category cache, confidence scores
 - `test_category_ranking_v15.py` — leaderboard computation, TTL, trend detection
@@ -356,22 +355,22 @@ ai-manager/
 │   ├── config.py               # Config loader (reads models.yaml)
 │   ├── registry.py             # ModelRegistry (model lookup, quota tracking)
 │   ├── memory.py               # Base PerformanceMemory (JSONL persistence)
-│   ├── memory_v2.py            # [V15] Extended memory with category aggregates
-│   ├── model_profile.py        # [V15] ModelProfileRegistry
-│   ├── category_ranking.py     # [V15] CategoryRankingEngine
+│   ├── memory_v2.py            # Extended memory with category aggregates
+│   ├── model_profile.py        # ModelProfileRegistry
+│   ├── category_ranking.py     # CategoryRankingEngine
 │   ├── router.py               # Base TaskRouter
-│   ├── smart_router.py         # [V15] SmartRouterV2
-│   ├── exploration.py          # [V15] Multi-armed bandit ExplorationEngine
-│   ├── provider_factory.py     # [V15] ProviderFactory
-│   ├── rate_limiter.py         # [V15] RateLimiter
-│   ├── health_monitor.py       # [V15] HealthMonitor
+│   ├── smart_router.py         # SmartRouterV2
+│   ├── exploration.py          # Multi-armed bandit ExplorationEngine
+│   ├── provider_factory.py     # ProviderFactory
+│   ├── rate_limiter.py         # RateLimiter
+│   ├── health_monitor.py       # HealthMonitor
 │   ├── judge.py                # Base Judge
-│   ├── judge_v2.py             # [V15] JudgeV2 (5-dimension evaluator)
+│   ├── judge_v2.py             # JudgeV2 (5-dimension evaluator)
 │   ├── benchmark.py            # Base BenchmarkEngine
-│   ├── benchmark_v2.py         # [V15] BenchmarkEngineV2
-│   ├── enhanced_report.py      # [V15] EnhancedReportBuilder
+│   ├── benchmark_v2.py         # BenchmarkEngineV2
+│   ├── enhanced_report.py      # EnhancedReportBuilder
 │   ├── observability.py        # Base ObservabilityDashboard
-│   ├── observability_v2.py     # [V15] ObservabilityDashboardV2
+│   ├── observability_v2.py     # ObservabilityDashboardV2
 │   ├── supervisor.py           # Task classification
 │   ├── scorer.py               # Response scoring
 │   ├── metrics.py              # MetricsCollector
@@ -393,7 +392,7 @@ ai-manager/
 │   └── openai_compat.py        # OpenAI-compatible (any base_url)
 │
 ├── tests/                      # Pytest test suite (275 tests)
-│   ├── test_*_v15.py           # V15 component tests (12 files)
+│   ├── test_*_v15.py           # component tests (12 files)
 │   └── test_*.py               # Legacy component tests
 │
 └── data/                       # Runtime data (auto-created)
